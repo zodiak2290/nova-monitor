@@ -36,6 +36,41 @@ class Metrics:
     charging: bool | None = None
 
 
+class GaugeWidget(QWidget):
+    """Compact circular usage gauge drawn with Qt (no external assets)."""
+
+    def __init__(self, accent: str):
+        super().__init__()
+        self.accent = QColor(accent)
+        self.value: float | None = 0
+        self.setFixedSize(82, 82)
+
+    def set_value(self, value: float | None) -> None:
+        self.value = None if value is None else max(0.0, min(100.0, value))
+        self.update()
+
+    def paintEvent(self, event) -> None:
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        side = min(self.width(), self.height()) - 10
+        rect = self.rect().adjusted(5, 5, -5, -5)
+        pen = QPen(QColor(100, 112, 130, 65), 7, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap)
+        painter.setPen(pen)
+        painter.drawArc(rect, 135 * 16, -270 * 16)
+
+        if self.value is not None:
+            pen = QPen(self.accent, 7, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap)
+            painter.setPen(pen)
+            painter.drawArc(rect, 135 * 16, int(-270 * 16 * self.value / 100))
+
+        painter.setPen(QColor("#eef2f8"))
+        font = QFont("Segoe UI", 13, QFont.Weight.Bold)
+        painter.setFont(font)
+        text = "N/A" if self.value is None else f"{self.value:.0f}%"
+        painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, text)
+        painter.end()
+
+
 class MetricCard(QFrame):
     def __init__(self, title: str, accent: str = "#8bd5a8"):
         super().__init__()
@@ -48,23 +83,23 @@ class MetricCard(QFrame):
             }
         """)
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(12, 10, 12, 10)
+        layout.setContentsMargins(10, 9, 10, 9)
         layout.setSpacing(4)
 
         self.title = QLabel(title.upper())
         self.title.setStyleSheet("color:#7d8796;font-size:9px;font-weight:700;letter-spacing:1px;")
-        self.value = QLabel("--")
-        self.value.setStyleSheet(f"color:{accent};font-size:23px;font-weight:700;")
+        self.gauge = GaugeWidget(accent)
         self.detail = QLabel("")
         self.detail.setStyleSheet("color:#87909e;font-size:9px;")
+        self.detail.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.detail.setWordWrap(True)
 
         layout.addWidget(self.title)
-        layout.addWidget(self.value)
+        layout.addWidget(self.gauge, 0, Qt.AlignmentFlag.AlignHCenter)
         layout.addWidget(self.detail)
 
-    def set_metric(self, value: str, detail: str = "") -> None:
-        self.value.setText(value)
+    def set_metric(self, value: float | None, detail: str = "") -> None:
+        self.gauge.set_value(value)
         self.detail.setText(detail)
 
 
@@ -76,7 +111,7 @@ class NovaMonitor(QWidget):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("NOVA Monitor")
-        self.setFixedWidth(330)
+        self.setFixedWidth(350)
         self.setWindowFlags(
             Qt.WindowType.FramelessWindowHint
             | Qt.WindowType.WindowStaysOnTopHint
@@ -202,7 +237,7 @@ class NovaMonitor(QWidget):
         root.addLayout(footer)
 
         self.setObjectName("root")
-        self.setMinimumHeight(390)
+        self.setMinimumHeight(455)
 
     def _window_button(self, text: str):
         from PySide6.QtWidgets import QPushButton
@@ -260,14 +295,14 @@ class NovaMonitor(QWidget):
                 net_up = max(0, net.bytes_sent - self._last_net.bytes_sent)
             self._last_disk, self._last_net = disk_io, net
 
-            self.cpu_card.set_metric(f"{cpu:.0f}%", f"{freq.current:.0f} MHz" if freq else "Frequency unavailable")
-            self.ram_card.set_metric(f"{memory.percent:.0f}%", f"{memory.used / 1024**3:.1f} / {memory.total / 1024**3:.1f} GB")
-            self.disk_card.set_metric(f"{disk.percent:.0f}%", f"{disk.used / 1024**3:.0f} / {disk.total / 1024**3:.0f} GB · R {self._format_bytes(disk_read)} · W {self._format_bytes(disk_write)}")
+            self.cpu_card.set_metric(cpu, f"{freq.current:.2f} GHz" if freq else "Frequency unavailable")
+            self.ram_card.set_metric(memory.percent, f"{memory.used / 1024**3:.1f} GB used · {memory.available / 1024**3:.1f} GB free")
+            self.disk_card.set_metric(disk.percent, f"{self._format_bytes(disk_read)} read · {self._format_bytes(disk_write)} write")
 
             gpu, gpu_temp, gpu_mem = self._query_nvidia()
             gpu_value = f"{gpu:.0f}%" if gpu is not None else "N/A"
             gpu_detail = f"{gpu_temp:.0f}°C · {gpu_mem:.0f} MB VRAM" if gpu_temp is not None and gpu_mem is not None else "NVIDIA telemetry unavailable"
-            self.gpu_card.set_metric(gpu_value, gpu_detail)
+            self.gpu_card.set_metric(gpu, gpu_detail)
 
             self.download_label.setText("↓  " + self._format_bytes(net_down))
             self.upload_label.setText("↑  " + self._format_bytes(net_up))
