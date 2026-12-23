@@ -1,0 +1,53 @@
+# NOVA Monitor
+
+A minimalist, always-on-top Windows desktop widget for real-time system resource monitoring.
+
+## Features
+
+- Compact dark desktop widget (frameless and draggable).
+- Always-on-top window with one-second refresh.
+- CPU utilization and current frequency.
+- RAM utilization, used and available memory.
+- NVIDIA GPU utilization, memory and temperature through `nvidia-smi` when available.
+- System drive usage, approximate read/write activity and free space.
+- Aggregated network download/upload speeds.
+- Battery percentage and charging state when exposed by the system.
+
+## Requirements
+
+- Windows 10/11 (64-bit).
+- Python 3.10 or newer.
+- Internet connection for the initial dependency installation.
+
+## Installation
+
+1. Download or clone this repository.
+2. Install Python from https://www.python.org/downloads/windows/ and enable **Add Python to PATH** during setup.
+3. Run `install.bat` and wait for dependencies to install.
+4. Run `run.bat` to launch NOVA Monitor.
+
+## Usage
+
+- Drag the widget from any free area to reposition it.
+- Use `—` to minimize and `×` to close.
+- The widget stays above other windows.
+- Metrics refresh every second.
+
+## Metric notes
+
+- **GPU:** Uses `nvidia-smi`; requires a supported NVIDIA GPU and compatible drivers. Otherwise it displays N/A without affecting other metrics.
+- **SSD:** Shows the system drive (C:) capacity/usage and approximate disk activity.
+- **CPU temperature:** Not included in this version because Windows does not expose a universal, reliable CPU temperature interface. An optional LibreHardwareMonitor integration can be added later.
+
+## Development
+
+```powershell
+py -3 -m venv .venv
+.venv\\Scripts\\Activate.ps1
+python -m pip install -r requirements.txt
+python nova_monitor.py
+```
+
+## License
+
+No license has been specified yet. All rights reserved by the author unless a license is added.
