@@ -8,7 +8,7 @@ from dataclasses import dataclass
 
 import psutil
 from PySide6.QtCore import Qt, QTimer, QPoint
-from PySide6.QtGui import QColor, QPainter, QPen, QBrush, QFont
+from PySide6.QtGui import QColor, QPainter, QPen, QBrush, QFont, QLinearGradient
 from PySide6.QtWidgets import (
     QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel,
     QFrame, QSizePolicy
@@ -42,8 +42,8 @@ class MetricCard(QFrame):
         self.setObjectName("metricCard")
         self.setStyleSheet("""
             QFrame#metricCard {
-                background: #171a20;
-                border: 1px solid #292e38;
+                background: rgba(38, 44, 56, 158);
+                border: 1px solid rgba(205, 218, 238, 38);
                 border-radius: 12px;
             }
         """)
@@ -86,7 +86,6 @@ class NovaMonitor(QWidget):
         self.drag_position: QPoint | None = None
         self._last_disk = psutil.disk_io_counters()
         self._last_net = psutil.net_io_counters()
-        self._last_tick = psutil.time.time() if hasattr(psutil, "time") else None
 
         self._build_ui()
         self._timer = QTimer(self)
@@ -94,12 +93,29 @@ class NovaMonitor(QWidget):
         self._timer.start(1000)
         self.refresh_metrics()
 
+    def paintEvent(self, event) -> None:
+        # A translucent, rounded glass surface. The alpha channel lets the desktop
+        # subtly show through without sacrificing text contrast.
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        rect = self.rect().adjusted(1, 1, -1, -1)
+        gradient = QLinearGradient(0, 0, self.width(), self.height())
+        gradient.setColorAt(0.0, QColor(30, 36, 48, 224))
+        gradient.setColorAt(0.55, QColor(18, 22, 30, 218))
+        gradient.setColorAt(1.0, QColor(25, 31, 42, 226))
+        painter.setPen(QPen(QColor(210, 225, 245, 55), 1))
+        painter.setBrush(QBrush(gradient))
+        painter.drawRoundedRect(rect, 18, 18)
+        # A faint highlight along the top edge gives the panel a glass-like rim.
+        painter.setPen(QPen(QColor(235, 243, 255, 34), 1))
+        painter.drawLine(18, 2, self.width() - 18, 2)
+        painter.end()
+
     def _build_ui(self) -> None:
         self.setStyleSheet(f"""
             QWidget#root {{
-                background: {self.BG};
-                border: 1px solid #2a303a;
-                border-radius: 16px;
+                background: transparent;
+                border: none;
                 color: #e7eaf0;
                 font-family: 'Segoe UI';
             }}
@@ -158,7 +174,7 @@ class NovaMonitor(QWidget):
         root.addLayout(grid)
 
         net_card = QFrame()
-        net_card.setStyleSheet("background:#171a20;border:1px solid #292e38;border-radius:12px;")
+        net_card.setStyleSheet("background:rgba(38,44,56,150);border:1px solid rgba(205,218,238,38);border-radius:12px;")
         net_layout = QVBoxLayout(net_card)
         net_layout.setContentsMargins(12, 10, 12, 10)
         net_layout.setSpacing(6)
@@ -194,8 +210,8 @@ class NovaMonitor(QWidget):
         button.setFixedSize(22, 22)
         button.setCursor(Qt.CursorShape.PointingHandCursor)
         button.setStyleSheet("""
-            QPushButton { color:#8993a1;background:#20252d;border:0;border-radius:6px;font-size:12px; }
-            QPushButton:hover { color:#ffffff;background:#343b47; }
+            QPushButton { color:#aab4c3;background:rgba(125,139,160,42);border:1px solid rgba(220,230,245,24);border-radius:7px;font-size:12px; }
+            QPushButton:hover { color:#ffffff;background:rgba(150,165,190,85); }
         """)
         return button
 
