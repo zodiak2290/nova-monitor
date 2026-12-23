@@ -51,3 +51,9 @@ python nova_monitor.py
 ## License
 
 No license has been specified yet. All rights reserved by the author unless a license is added.
+
+
+## Preview
+
+![NOVA Monitor — circular gauge interface](assets/nova-monitor-gauges.webp)
+
