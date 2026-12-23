@@ -6,10 +6,10 @@ A minimalist, translucent glassmorphism Windows desktop widget for real-time sys
 
 - Compact dark glassmorphism desktop widget with a translucent gradient surface and subtle glass rim (frameless and draggable).
 - Always-on-top window with one-second refresh.
-- CPU utilization and current frequency.
-- RAM utilization, used and available memory.
-- NVIDIA GPU utilization, memory and temperature through `nvidia-smi` when available.
-- System drive usage, approximate read/write activity and free space.
+- Circular CPU utilization gauge and current frequency.
+- Circular RAM utilization gauge, used and available memory.
+- Circular GPU utilization gauge, memory and temperature through `nvidia-smi` when available.
+- Circular system-drive usage gauge, approximate read/write activity and free space.
 - Aggregated network download/upload speeds.
 - Battery percentage and charging state when exposed by the system.
 
