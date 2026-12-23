@@ -1,10 +1,10 @@
 # NOVA Monitor
 
-A minimalist, always-on-top Windows desktop widget for real-time system resource monitoring.
+A minimalist, translucent glassmorphism Windows desktop widget for real-time system resource monitoring.
 
 ## Features
 
-- Compact dark desktop widget (frameless and draggable).
+- Compact dark glassmorphism desktop widget with a translucent gradient surface and subtle glass rim (frameless and draggable).
 - Always-on-top window with one-second refresh.
 - CPU utilization and current frequency.
 - RAM utilization, used and available memory.
