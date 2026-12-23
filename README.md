@@ -26,6 +26,12 @@ A minimalist, translucent glassmorphism Windows desktop widget for real-time sys
 3. Run `install.bat` and wait for dependencies to install.
 4. Run `run.bat` to launch NOVA Monitor.
 
+## Start with Windows
+
+- Run `enable_startup.bat` once to launch NOVA automatically whenever you sign in to Windows. It creates a shortcut in your user Startup folder and launches the app without a console window.
+- Run `disable_startup.bat` to remove automatic startup.
+- This applies to your Windows user account and does not require administrator permissions.
+
 ## Usage
 
 - Drag the widget from any free area to reposition it.
